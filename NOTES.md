@@ -20,6 +20,7 @@ A living list. Status moves from “To ask” to “Asked” to the answer. The 
 | Taxa list source | Record a taxa list's source and DOI. | Decided 2026-11-19 (with the taxon keys decision). |
 | Session gap for Mothbox nights | Antenna's 2-hour default gap splits a default Mothbox night in two. | Decided 2026-11-22: the 2-hour gap is only Antenna's default. Both tools will let people define and edit sessions, and keep sessions already defined in data they import. Mothbox data with default nightly sessions (noon to 11:59 the next morning) keeps them in Antenna. To ask: Antenna support for importing session definitions. |
 | Non-target labels | A shared way to mark detections that are not creatures of interest. | Decided 2026-11-19: top-level **Non-Target** with a user-defined hierarchy below it, starting with Error and Abiotic. |
+| Tags on detections | Let people tag a detection (Multiple creatures, Starred, Needs attention, or their own) without changing its identification, as Camtrap DP's `observationTags`. Antenna's `Tag` is on taxa and its star on whole captures. | To ask. Classify has them since 2026-12-01. |
 
 ## Open questions
 
@@ -65,6 +66,26 @@ An angle brings its own questions: degrees or radians, which way is positive, an
 Moved to [mothbox-conformance-plan.md](mothbox-conformance-plan.md), which covers every decided term. The tools are still not to be changed until that plan is agreed.
 
 ## Log
+
+### 2026-12-02: Folder layout
+
+Decided by Andrew Quitmeyer, after a field user's older folders were misread when Classify opened them as one project. See [Folder Layout](README.md#folder-layout).
+
+- **A project is the folder that holds `_processed`**: a collection of data someone wants to share with others. Projects can be split and merged.
+- **A session folder is the deepest folder whose name ends in a date.** The tools had treated any folder holding photos as a session. That would turn an extra folder of reference photos or notes inside a session into a session of its own, so dates mark sessions instead.
+- **Deployments are named by the folders between the project and the session folder.** A session folder directly inside the project is its own deployment, named after it.
+- The folder layout is only the default: session files can still define sessions differently.
+- The Mothbox tools don't follow the session-folder rule yet; see [Session folders](mothbox-conformance-plan.md#session-folders) in the conformance plan.
+
+### 2026-12-01: Tags
+
+Decided by Andrew Quitmeyer. A detection that holds two or more creatures is common; the rule of thumb is to identify the larger one, but there was no way to mark such boxes. Tags do that, and more.
+
+- **Name: tag, not flag.** "Flag" clashes with this ontology's determination, "the flagged best guess". "Tag" matches Camtrap DP's `observationTags` and Antenna's `Tag`.
+- **Tags attach to detections**, not to whole source files.
+- **Built in:** Multiple creatures, Starred, Needs attention; people can add their own.
+- **Not taxonomic:** unlike Non-Target, a tagged detection keeps its identification and stays in counts.
+- Mothbot Classify keeps them in `02_records/tags.ndjson` and `02_records/patch-tags.ndjson` (an append-only record of who tagged or untagged what, and when).
 
 ### 2026-11-22: Follow-up decisions
 
