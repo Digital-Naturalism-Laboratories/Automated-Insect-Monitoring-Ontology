@@ -27,7 +27,7 @@ Each term has a **Status**:
 - [Places](#places): Site, Location
 - [Hardware](#hardware): Device, Device Type, Attractor, Target (Stage), Sensor
 - [Methods](#methods): Protocol
-- [Conventions](#conventions): Field Names, Box Formats, Folder Layout
+- [Conventions](#conventions): Field Names, Box Formats
 - [Terms without definition (yet)](#terms-without-definition-yet)
 - [Crosswalk](#crosswalk): the same terms in the Mothbox tools, Antenna, Darwin Core and Camtrap DP
 
@@ -71,11 +71,11 @@ Source File  →  Detection  →  Occurrence  ←  Identifications (by machines 
 ### Projects
 
 #### Project
-- **Status:** Decided (on-disk rule added 2026-12-02)
-- **Definition:** A collection of data that someone wants to process and share with others.
-- **Explanation:** A project is the top-level container: it holds one or more [deployments](#deployment) and everything made from their data. We use “project” rather than “dataset”. On disk, a project is a folder: the one that holds `_processed` (see [Folder Layout](#folder-layout)). People can split a project into several, or merge several into one, when they change how they want to handle their data.
-- **Example:** all the Mothbox deployments from the 2026 Panama survey, processed and identified together. On disk: `AndyData/Alaska/`, because it holds `Alaska/_processed/`.
-- **Also called:** Project (Antenna); dataset, dataset package (older Mothbot Classify; Classify now keeps a project's records in `<project>/_processed/`, beside a `dataset.json`); `datasetID`, `datasetName` (Darwin Core)
+- **Status:** Decided (wording refined 2026-12-02)
+- **Definition:** A collection of data that someone wants to work on and be able to share with others.
+- **Explanation:** A project is the top-level container: it holds one or more [deployments](#deployment) and everything made from their data. We use “project” rather than “dataset”. People can split a project into several, or merge several into one, when they change how they want to organise their data.
+- **Example:** all the Mothbox deployments from the 2026 Panama survey, processed and identified together
+- **Also called:** Project (Antenna); dataset, dataset package (older Mothbot Classify); `datasetID`, `datasetName` (Darwin Core)
 
 ### Creatures and records
 
@@ -265,7 +265,6 @@ Events nest: deployment, session, capture window, capture. Darwin Core links nes
 - **Definition:** The top-level event, which users can define for themselves.
 - **Explanation:** By default, a deployment is a device left at a specific site to operate until a person retrieves it. That can be a couple of hours, or weeks, or years. It holds one or more [sessions](#session), and records the [site](#site), [location](#location) and [device](#device) (see [How the pieces fit together](#how-the-pieces-fit-together)).
 - **Example:** SnappySloth left at Les Beach Palm from 2026-07-27 to 2026-08-10
-- **On disk (Mothbox tools):** a deployment is named by the folders between the project and its session folders (see [Folder Layout](#folder-layout)).
 - **Also called:** Deployment (Antenna code, Camtrap DP); Station (Antenna screens)
 
 #### Session
@@ -278,7 +277,6 @@ Events nest: deployment, session, capture window, capture. Darwin Core links nes
 - **Attributes:**
     - start and end time
     - how it was defined (a default rule such as `nightly-noon-to-noon`, or by hand)
-- **On disk (Mothbox tools):** a session's source files sit in a session folder: the deepest folder in the project whose name ends in a date (see [Folder Layout](#folder-layout)). By default, one session folder holds one session.
 - **Also called:** Session (Antenna screens); `Event` (Antenna code, roughly one night); night (Mothbot); Event (Darwin Core)
 
 #### Capture Window
@@ -427,26 +425,6 @@ Events nest: deployment, session, capture window, capture. Darwin Core links nes
 - **Explanation:** Relative boxes stay correct when an image is resized or shown at a different size, and can be compared between images of different resolutions.
 - **Also called:** shape, `points` (Mothbot, X-AnyLabeling); `bbox` (Antenna)
 
-#### Folder Layout
-- **Status:** Decided (2026-12-02)
-- **Rules (Mothbox tools):**
-    - **Project folder:** the folder that holds `_processed` is the [project](#project). In `AndyData/Alaska/_processed/`, the project is `Alaska`. Its `_processed` folder holds everything made from the photos, so sharing `_processed` shares the project; the full-size photos are optional.
-    - **Session folder:** the deepest folder in the project whose name ends in a date (`YYYY-MM-DD`, alone or after a name, as in `superDorada_2026-08-11`). No folder inside it has a date in its name. The photos directly inside it are the captures of a [session](#session). Folders inside a session folder, such as reference photos or notes, are not sessions, and their photos are not captures.
-    - **Deployment:** the folders between the project and a session folder name the session's [deployment](#deployment). A session folder directly inside the project is its own deployment, named after the session folder.
-    - **Other folders:** people can organise a project with as many folders as they like. A folder without a date in its name is just a folder.
-    - **Split and merge:** making lower folders into projects splits a project; making a higher folder the project merges projects. The records go with the data.
-- **Examples:**
-
-    | Folders | Project | Deployment | Session folder |
-    |---|---|---|---|
-    | `Alaska/superDorada_2026-08-11/` | Alaska | `superDorada_2026-08-11` | `superDorada_2026-08-11` |
-    | `Tucson/Cactus/superDorada_2026-08-11/` | Tucson | `Cactus` | `superDorada_2026-08-11` |
-    | `Datasets/Alaska/greencabin_mataYegua_2026-06-03/metaYegua_2026-06-06/` | Datasets | `Alaska/greencabin_mataYegua_2026-06-03` | `metaYegua_2026-06-06` |
-    | `Tucson/Cactus/superDorada_2026-08-11/reference/` | Tucson | — | none: `reference` is inside the session folder `superDorada_2026-08-11`, so its photos are not captures |
-
-- **Explanation:** Dates mark sessions, rather than “any folder with photos in it”, so an extra folder of reference photos or notes inside a session doesn't become a session of its own. A deployment folder can carry a date too (`greencabin_mataYegua_2026-06-03`); it is not a session folder, because dated folders sit inside it. A session folder is normally one night, named by the date the night starts, which matches the default nightly session. People can still define sessions differently in the session file; the folders are the starting point.
-- **Also called:** night folder, collection (Mothbot Process); dataset folder (older Mothbot Classify). Classify's records join a deployment's folders with `~` (`Alaska~greencabin_mataYegua_2026-06-03`), because `/` meant something else in older records.
-
 ### Terms without definition (yet)
 These might help to describe or distinguish things:
 - appearance
@@ -461,7 +439,7 @@ How each term maps onto the names used by the Mothbox tools and Antenna, and ont
 
 | This ontology | Mothbox tools | Antenna (screen) | Antenna (code) | Darwin Core | Camtrap DP |
 |---|---|---|---|---|---|
-| Project | project: the folder that holds `_processed` (older Classify: dataset) | Project | `Project` | `datasetID`, `datasetName` | `project` (package metadata) |
+| Project | project (older Classify: dataset) | Project | `Project` | `datasetID`, `datasetName` | `project` (package metadata) |
 | Creature | creature | — | — | — | — |
 | Occurrence | — | Occurrence | `Occurrence` | `occurrenceID`, `organismID` | `individualID` |
 | Track | temporal sub-cluster (older data) | — | sequence (AMI Data Companion) | — | — |
@@ -475,12 +453,12 @@ How each term maps onto the names used by the Mothbox tools and Antenna, and ont
 | Determination Algorithm | classification resolver | — | — | — | — |
 | Score | `confidence_detection`, `confidence_ID` | Score | `score`, `determination_score` | — | `classificationProbability` |
 | Non-Target | error label (`ERROR_Blur`, …) | non-moth | moth / non-moth classifier, `Tag` | — | `observationType` (`blank`, `unknown`, `unclassified`) |
-| Tag | tag (Classify, `02_records/patch-tags.ndjson`) | star (on a capture only) | `Tag` (on taxa), "Starred Images" collection | — | `observationTags`; media `favorite` |
+| Tag | tag (Classify) | star (on a capture only) | `Tag` (on taxa), "Starred Images" collection | — | `observationTags`; media `favorite` |
 | Taxa List | species list | Taxa list | `TaxaList` | — | `taxonomic` (package metadata) |
 | Morphospecies | morphospecies | — | unknown species (unmerged branch) | `verbatimIdentification` (partly) | — |
 | Taxon Keys | `taxonID` + `taxonIDSource` | — | `gbif_taxon_key`, `bold_taxon_bin`, `inat_taxon_id`, `fieldguide_id` | `taxonID` | `taxonID` |
-| Deployment | deployment (named by the folders above its session folders) | Station | `Deployment` | parent event (`parentEventID`) | deployment (`deploymentID`, `deploymentStart`, `deploymentEnd`) |
-| Session | session (night in older screens); on disk, a session folder | Session | `Event` | event (`eventID`, `eventDate`) | — |
+| Deployment | deployment | Station | `Deployment` | parent event (`parentEventID`) | deployment (`deploymentID`, `deploymentStart`, `deploymentEnd`) |
+| Session | session (night in older screens) | Session | `Event` | event (`eventID`, `eventDate`) | — |
 | Capture Window | session (firmware settings) | — | — | child event (`parentEventID`) | `captureMethod` (`timeLapse`) |
 | Capture | photo timestamp | Capture | `SourceImage.timestamp` | child event | media `timestamp` |
 | Site | site | Site | `Site` ("Research Site") | `locationID`, `locality` | `locationID`, `locationName` |

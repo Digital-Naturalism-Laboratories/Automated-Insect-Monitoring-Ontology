@@ -311,15 +311,6 @@ Changed along with the phase that touches each one:
 
 Ideas from Andrew (2026-11-23), not planned in detail yet.
 
-### Session folders
-
-**Status (2026-12-02): decided, not built.** See [Folder Layout](README.md#folder-layout).
-- **Today:** Process treats every folder that holds a `.jpg` as a session (`find_image_collections` and `find_images_recursive`, which skip only `_processed` and `patches/`). Classify follows it: a session is the folder that holds a detection file (`derive-dinalab-hierarchy.ts`). So a `reference/` folder of photos inside a session would be processed as a session of its own, in a deployment named after the real session.
-- **Change:**
-    - **Process:** a session is the deepest folder whose name ends in a date. Only the photos directly inside it are processed; folders inside it are skipped. Photos outside any session folder are listed, not processed. `write_default_sessions` assumes `<deployment>/<night>/<photo>` and should use the session folder instead.
-    - **Classify:** name sessions and deployments by the same rule, and leave out detections from folders inside a session folder, so data processed before the change reads the same way.
-- **Check:** every real project in `MB Projects` keeps exactly the same session and deployment names.
-
 ### Device setup screen
 
 **Status (2026-11-23): first version in Classify (uncommitted).** "Devices…" in the dataset's "…" menu.

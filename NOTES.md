@@ -20,6 +20,7 @@ A living list. Status moves from “To ask” to “Asked” to the answer. The 
 | Taxa list source | Record a taxa list's source and DOI. | Decided 2026-11-19 (with the taxon keys decision). |
 | Session gap for Mothbox nights | Antenna's 2-hour default gap splits a default Mothbox night in two. | Decided 2026-11-22: the 2-hour gap is only Antenna's default. Both tools will let people define and edit sessions, and keep sessions already defined in data they import. Mothbox data with default nightly sessions (noon to 11:59 the next morning) keeps them in Antenna. To ask: Antenna support for importing session definitions. |
 | Non-target labels | A shared way to mark detections that are not creatures of interest. | Decided 2026-11-19: top-level **Non-Target** with a user-defined hierarchy below it, starting with Error and Abiotic. |
+| Occurrence and gaps | Antenna's export defines an occurrence as captures “with no time interruption”, so a creature that leaves and comes back counts twice. Ours doesn't say. Which do we want? | To ask (found 2026-12-02 in the [InsectAI comparison](#insectai-cost-action-example-datasets)). |
 | Tags on detections | Let people tag a detection (Multiple creatures, Starred, Needs attention, or their own) without changing its identification, as Camtrap DP's `observationTags`. Antenna's `Tag` is on taxa and its star on whole captures. | To ask. Classify has them since 2026-12-01. |
 
 ## Open questions
@@ -61,21 +62,76 @@ The repeated angle is also inconsistent today. X-AnyLabeling hand labels store i
 
 An angle brings its own questions: degrees or radians, which way is positive, and which side of the box is measured from 0°. Four corner points avoid those questions, which is why the proposal above uses them for the rotated box.
 
+### InsectAI COST Action example datasets
+
+Compared on 2026-12-02. The comparison covered:
+- the [example datasets](https://github.com/InsectAI-COST-Action/example-datasets);
+- the [InsectAI extension of Camtrap DP](https://github.com/camera-traps/insectai/tree/main/camtrap-dp) they are converted to, which adds a `detections` table and a `models` table;
+- the InsectAI WG3 metadata guidelines.
+
+The [awesome-insectai](https://github.com/InsectAI-COST-Action/awesome-insectai) list has no glossary of its own.
+
+**Same word, different meaning:**
+- **Detection.**
+    - **Theirs:** a row of the `detections` table, which is a taxon claim (scientific name, which person or model made it, probability) about a photo or an event. Their table description says it can be a non-animal claim: “Detections can mark non-animal events (camera setup, human, blank)”. The guidelines call the same table “annotations”.
+    - **Ours:** that claim is an identification. A detection is a box that shows evidence of a creature and carries no taxon.
+- **Observation.** Theirs is the “(consensus) observation” chosen from the detections, which is our determination. The guidelines' example rule, “Human annotations are always preferred over machine annotations”, is our default determination algorithm.
+- **Event.**
+    - **Theirs:** in these datasets, an event is a track: one individual present across consecutive images. Antenna's own export says “Antenna tracks = Camtrap DP events!”, and AMBER and the flower-visitor data do the same.
+    - **Ours:** the events are deployment, session, capture window and capture. A session exported as a Camtrap DP event would be read as a track.
+- **Deployment.**
+    - **Theirs:** several datasets make a deployment one night or one active period, and group placements with `deploymentGroups` (Antenna's export, RangeX). Insect Detect makes each device a deployment.
+    - **Ours:** a deployment is the placement, and it holds sessions.
+- **Session.**
+    - **Theirs:** Camtrap DP's `deploymentGroups` lists “sessions” as groups of deployments, so a session sits above deployments. Insect Detect's “recording session” lasts one minute, which is our capture window. RangeX uses the word as we do.
+    - **Ours:** a session sits inside a deployment.
+- **Cluster.** In Camtrap DP, a cluster is a spatial group of deployments. Ours is a group of visually similar detections.
+- **Location.** Camtrap DP's `locationName` is our site. Our location (coordinates) sits on their deployment.
+- **Target and ROI.** Flower-visitor datasets aim the camera at a target plant and crop a region of interest around it. Our target is the stage the creatures land on.
+- **Tags.**
+    - **Theirs:** general metadata, often `key:value` (`flash:0|focus:clear`).
+    - **Ours:** marks people put on detections. Ours can be exported as theirs, but theirs shouldn't be imported as ours.
+
+**Crosswalk rows these sources contradict:**
+- **Occurrence.** Camtrap DP `individualID` is for marked or recognisable individuals. An occurrence maps better to an event-level observation, which is how Antenna's export maps it.
+- **Non-Target.** In `observationType`, `unknown` means too uncertain to identify, and `unclassified` means not processed yet. Neither is Non-Target, and mapping them to it would drop real insects. `blank` (nothing recorded) is the closest value.
+- **Taxa List.** The package's `taxonomic` lists the taxa found in the data. It is not the taxa list that identifications are chosen from.
+
+**Same meaning, different word:**
+- annotation, and detection (InsectAI) → identification
+- consensus observation → determination
+- instance → detection
+- run → session
+- `attractantUse`, `attractantType`, `baitType` → attractor
+- `detectionsourceID` (“verification of a previous detection”) is close to agree.
+
+**Concepts they have that this ontology lacks:**
+- blank source files, and source files not processed yet;
+- a model table, with a `modelTask` field;
+- `cameraSetupType` (setup or calibration photos);
+- per-rank confidence, and human confidence;
+- body length and biomass;
+- a label for Camtrap DP's own box format (top-left x, y, width, height, relative).
+
+**Their Mothbox example** has three problems:
+- `eventID` holds the photo's file name, but `eventStart` and `eventEnd` span the whole deployment.
+- The `media` rows are patch crops rather than photos.
+- `bboxWidth` and `bboxHeight` are about 2.5e-06, which is 0.02 pixels on a 9248-pixel photo. They look divided by the photo size twice.
+
+**Antenna's occurrence** in that export is “an individual … detected in a sequence of one or more captures with no time interruption”. By that definition, a creature that leaves the frame and comes back is two occurrences. This ontology doesn't say.
+
 ## Changes needed in the Mothbox tools
 
 Moved to [mothbox-conformance-plan.md](mothbox-conformance-plan.md), which covers every decided term. The tools are still not to be changed until that plan is agreed.
 
 ## Log
 
-### 2026-12-02: Folder layout
+### 2026-12-02: Project
 
-Decided by Andrew Quitmeyer, after a field user's older folders were misread when Classify opened them as one project. See [Folder Layout](README.md#folder-layout).
+Decided by Andrew Quitmeyer.
 
-- **A project is the folder that holds `_processed`**: a collection of data someone wants to share with others. Projects can be split and merged.
-- **A session folder is the deepest folder whose name ends in a date.** The tools had treated any folder holding photos as a session. That would turn an extra folder of reference photos or notes inside a session into a session of its own, so dates mark sessions instead.
-- **Deployments are named by the folders between the project and the session folder.** A session folder directly inside the project is its own deployment, named after it.
-- The folder layout is only the default: session files can still define sessions differently.
-- The Mothbox tools don't follow the session-folder rule yet; see [Session folders](mothbox-conformance-plan.md#session-folders) in the conformance plan.
+- **Project, refined:** a collection of data that someone wants to work on and be able to share with others. Projects can be split into several, or merged into one, when people change how they want to organise their data.
+- **What stays out of this ontology:** how a tool lays a project out on disk (which folder is the project, where processed results live, which folders are sessions). Each tool documents that itself; for the Mothbox tools it is in Mothbot Classify's glossary (`CONTEXT.md`).
 
 ### 2026-12-01: Tags
 
